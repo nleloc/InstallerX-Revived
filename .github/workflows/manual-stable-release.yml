@@ -69,7 +69,7 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # Explicitly pass the user input to override the dynamic date version in Gradle
-        run: ./gradlew assembleStableRelease -PVERSION_NAME="${{ inputs.version_tag }}"
+        run: ./gradlew assembleStableRelease -PVERSION_NAME="${{ inputs.version_tag }}" -PAPP_ID="com.android.packageinstaller"
 
       - name: Find and Rename Universal APKs
         id: rename_apk
@@ -91,11 +91,23 @@ jobs:
             exit 1
           fi
 
-          NEW_APK_NAME="${PROJECT_NAME}-online-${VERSION_TAG}.apk"
-          NEW_APK_PATH="${APK_DIR}/${NEW_APK_NAME}"
+          NEW_APK_NAME="${PROJECT_NAME}-online-${VERSION_TAG}-com.android.packageinstaller.apk"
+          NEW_APK_PATH="app/build/outputs/apk/${NEW_APK_NAME}"
 
           echo "Renaming $ORIGINAL_APK -> $NEW_APK_PATH"
           mv "$ORIGINAL_APK" "$NEW_APK_PATH"
+          echo "apk=${NEW_APK_PATH}" >> "$GITHUB_OUTPUT"
+
+      - name: Build & Rename Stable APK (Google)
+        id: rename_apk_google
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ./gradlew assembleStableRelease -PVERSION_NAME="${{ inputs.version_tag }}" -PAPP_ID="com.google.android.packageinstaller"
+          APK_PATH=$(find app/build/outputs/apk -ipath '*/stable/release/*.apk' | head -n 1)
+          NEW_APK_PATH="app/build/outputs/apk/InstallerX-Revived-online-${{ inputs.version_tag }}-com.google.android.packageinstaller.apk"
+          mv "$APK_PATH" "$NEW_APK_PATH"
           echo "apk=${NEW_APK_PATH}" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
@@ -111,6 +123,7 @@ jobs:
           generate_release_notes: false
           files: |
             ${{ steps.rename_apk.outputs.apk }}
+            ${{ steps.rename_apk_google.outputs.apk }}
 
       - name: Upload mapping
         uses: actions/upload-artifact@v7
