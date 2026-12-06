@@ -137,7 +137,7 @@ jobs:
 
           CHANGELOG_LIST=$(git log $LOG_RANGE --pretty=format:"- %s (%an)" | grep -v '^-\s*Merge' | head -n 5)
           CHANGELOG_COUNT=$(git log $LOG_RANGE --pretty=format:"- %s (%an)" | grep -v '^-\s*Merge' | wc -l)
-          
+
           CHANGELOG_BODY_OUTPUT=""
           if [ -z "$CHANGELOG_LIST" ]; then
             CHANGELOG_BODY_OUTPUT="No changes since the last stable release."
@@ -154,7 +154,7 @@ jobs:
             fi
             CHANGELOG_LINK_OUTPUT="\n\n**Full Changelog:** [\`${PREV_TAG}...${CURR_TAG}\`]($COMPARE_URL)"
           fi
-          
+
           {
             echo "changelog_body<<EOF"
             echo -e "$CHANGELOG_BODY_OUTPUT"
@@ -180,11 +180,11 @@ jobs:
             ## 这是自动构建的最新测试版。
             - **这是一个预发布版本，并非为生产环境准备就绪。**
             - 我们非常鼓励您分享您的看法！
-            
+
             ## This is an automatically built latest Preview release.
             - **This is a pre-release version and is not intended for production use.**
             - We appreciate any feedback!
-            
+
             **更新日志（Changelog）:**
             ${{ steps.changelog.outputs.changelog_body }}${{ steps.changelog.outputs.changelog_full_link }}
           prerelease: true
@@ -200,8 +200,8 @@ jobs:
           CHAT_ID: ${{ secrets.CHAT_ID }}
           BOT_CI_SESSION: ${{ secrets.BOT_CI_SESSION }}
         run: |
-          pip3 install telethon
-          python3 .github/bot.py "${{ steps.rename_apks.outputs.apk }}::Package: com.android.packageinstaller" "${{ steps.rename_apks_google.outputs.apk }}::Package: com.google.android.packageinstaller"
+          pip3 install telethon cryptg
+          python3 -u .github/bot.py "${{ steps.rename_apks.outputs.apk }}::Package: com.android.packageinstaller" "${{ steps.rename_apks_google.outputs.apk }}::Package: com.google.android.packageinstaller"
 
       - name: Upload mapping
         uses: actions/upload-artifact@v7
